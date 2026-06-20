@@ -1,10 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:workspace_engine/core/analytics/analytics_service.dart';
 import 'package:workspace_engine/data/sample_data.dart';
 import 'package:workspace_engine/features/events/domain/events_repository.dart';
 import 'package:workspace_engine/features/todos/domain/todo_repository.dart';
 import 'package:workspace_engine/models/global_event.dart';
 import 'package:workspace_engine/models/todo.dart';
 import 'package:workspace_engine/state/workspace_controller.dart';
+
+class FakeAnalyticsService implements AnalyticsService {
+  final List<String> swappedProfiles = [];
+
+  @override
+  Future<void> logProfileSwapped(String profileId) async =>
+      swappedProfiles.add(profileId);
+
+  @override
+  Future<void> logEvent(String name, {Map<String, Object?>? params}) async {}
+}
 
 class FakeTodoRepository implements TodoRepository {
   final Map<String, List<Todo>> _store = {};
@@ -43,10 +55,10 @@ class FakeEventsRepository implements EventsRepository {
   Future<List<GlobalEvent>> getEvents() async => SampleData.events();
 }
 
-WorkspaceController _makeController() {
+WorkspaceController _makeController({FakeAnalyticsService? analytics}) {
   final repo = FakeTodoRepository();
   repo.init(SampleData.seedTodos());
-  return WorkspaceController(repo, FakeEventsRepository());
+  return WorkspaceController(repo, FakeEventsRepository(), analytics ?? FakeAnalyticsService());
 }
 
 void main() {

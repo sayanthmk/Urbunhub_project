@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/analytics/analytics_service.dart';
 import '../data/sample_data.dart';
 import '../features/events/domain/events_repository.dart';
 import '../features/todos/domain/todo_repository.dart';
@@ -8,13 +9,18 @@ import '../models/todo.dart';
 import '../models/workspace_profile.dart';
 
 class WorkspaceController extends ChangeNotifier {
-  WorkspaceController(this._todoRepository, this._eventsRepository) {
+  WorkspaceController(
+    this._todoRepository,
+    this._eventsRepository,
+    this._analytics,
+  ) {
     _events = SampleData.events();
     _loadEvents();
   }
 
   final TodoRepository _todoRepository;
   final EventsRepository _eventsRepository;
+  final AnalyticsService _analytics;
   late List<GlobalEvent> _events;
 
   final List<WorkspaceProfile> profiles = SampleData.profiles;
@@ -52,6 +58,7 @@ class WorkspaceController extends ChangeNotifier {
     if (id == _activeProfileId) return;
     _activeProfileId = id;
     _logEvent('profile_swapped', {'profile': id});
+    _analytics.logProfileSwapped(id);
     notifyListeners();
   }
 
