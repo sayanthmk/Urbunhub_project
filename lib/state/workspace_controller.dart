@@ -1,27 +1,24 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/sample_data.dart';
+import '../features/todos/domain/todo_repository.dart';
 import '../models/global_event.dart';
 import '../models/todo.dart';
 import '../models/workspace_profile.dart';
 
-/// Single source of truth for the demo. In production these responsibilities
-/// would split across repositories (Hive-backed todos, Retrofit events) behind
-/// get_it/injectable. Here it stays in-memory for the visual demo.
 class WorkspaceController extends ChangeNotifier {
-  WorkspaceController() {
-    _todosByProfile = SampleData.seedTodos();
+  WorkspaceController(this._todoRepository) {
     _events = SampleData.events();
   }
 
-  final List<WorkspaceProfile> profiles = SampleData.profiles;
-  late Map<String, List<Todo>> _todosByProfile;
+  final TodoRepository _todoRepository;
   late List<GlobalEvent> _events;
+
+  final List<WorkspaceProfile> profiles = SampleData.profiles;
 
   String _activeProfileId = SampleData.profiles.first.id;
   int _todoCounter = 0;
 
-  /// Simulated analytics sink. Each profile switch logs `profile_swapped`.
   final List<String> analyticsLog = [];
 
   WorkspaceProfile get activeProfile =>
@@ -30,7 +27,7 @@ class WorkspaceController extends ChangeNotifier {
   List<GlobalEvent> get events => List.unmodifiable(_events);
 
   List<Todo> get todos =>
-      List.unmodifiable(_todosByProfile[_activeProfileId] ?? const []);
+      List.unmodifiable(_todoRepository.getTodos(_activeProfileId));
 
   int get doneCount => todos.where((t) => t.done).length;
 
@@ -49,22 +46,18 @@ class WorkspaceController extends ChangeNotifier {
   void addTodo(String text) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
-    final list = _todosByProfile.putIfAbsent(_activeProfileId, () => []);
-    list.add(Todo(id: 'n${_todoCounter++}', text: trimmed));
+    final todo = Todo(id: 'n${_todoCounter++}', text: trimmed);
+    _todoRepository.add(_activeProfileId, todo);
     notifyListeners();
   }
 
   void toggleTodo(String id) {
-    final list = _todosByProfile[_activeProfileId];
-    if (list == null) return;
-    final i = list.indexWhere((t) => t.id == id);
-    if (i == -1) return;
-    list[i] = list[i].copyWith(done: !list[i].done);
+    _todoRepository.toggle(_activeProfileId, id);
     notifyListeners();
   }
 
   void deleteTodo(String id) {
-    _todosByProfile[_activeProfileId]?.removeWhere((t) => t.id == id);
+    _todoRepository.delete(_activeProfileId, id);
     notifyListeners();
   }
 
