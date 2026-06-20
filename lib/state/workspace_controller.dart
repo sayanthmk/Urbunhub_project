@@ -1,17 +1,20 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/sample_data.dart';
+import '../features/events/domain/events_repository.dart';
 import '../features/todos/domain/todo_repository.dart';
 import '../models/global_event.dart';
 import '../models/todo.dart';
 import '../models/workspace_profile.dart';
 
 class WorkspaceController extends ChangeNotifier {
-  WorkspaceController(this._todoRepository) {
+  WorkspaceController(this._todoRepository, this._eventsRepository) {
     _events = SampleData.events();
+    _loadEvents();
   }
 
   final TodoRepository _todoRepository;
+  final EventsRepository _eventsRepository;
   late List<GlobalEvent> _events;
 
   final List<WorkspaceProfile> profiles = SampleData.profiles;
@@ -35,6 +38,15 @@ class WorkspaceController extends ChangeNotifier {
       todos.isEmpty ? 0 : ((doneCount / todos.length) * 100).round();
 
   GlobalEvent eventById(int id) => _events.firstWhere((e) => e.id == id);
+
+  Future<void> _loadEvents() async {
+    try {
+      _events = await _eventsRepository.getEvents();
+      notifyListeners();
+    } catch (_) {
+      // keep SampleData fallback on network error
+    }
+  }
 
   void switchProfile(String id) {
     if (id == _activeProfileId) return;

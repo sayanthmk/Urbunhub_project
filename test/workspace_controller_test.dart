@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workspace_engine/data/sample_data.dart';
+import 'package:workspace_engine/features/events/domain/events_repository.dart';
 import 'package:workspace_engine/features/todos/domain/todo_repository.dart';
+import 'package:workspace_engine/models/global_event.dart';
 import 'package:workspace_engine/models/todo.dart';
 import 'package:workspace_engine/state/workspace_controller.dart';
 
-/// In-memory stand-in for unit tests — no Hive required.
 class FakeTodoRepository implements TodoRepository {
   final Map<String, List<Todo>> _store = {};
 
@@ -37,10 +38,15 @@ class FakeTodoRepository implements TodoRepository {
       _store[profileId]?.removeWhere((t) => t.id == todoId);
 }
 
+class FakeEventsRepository implements EventsRepository {
+  @override
+  Future<List<GlobalEvent>> getEvents() async => SampleData.events();
+}
+
 WorkspaceController _makeController() {
   final repo = FakeTodoRepository();
   repo.init(SampleData.seedTodos());
-  return WorkspaceController(repo);
+  return WorkspaceController(repo, FakeEventsRepository());
 }
 
 void main() {
