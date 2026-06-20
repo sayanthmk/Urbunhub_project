@@ -1,98 +1,171 @@
-# Multi-Profile Workspace Engine — Visual Demo
+# Workspace Engine
 
-A Flutter UI demo of a multi-profile workspace app: local profiles with isolated
-todos, a read-only global events feed, and a calendar whose styling re-brands
-itself based on the selected profile (Corporate vs Creative).
+A production-grade Flutter application implementing a **Multi-Profile Workspace Engine** with offline-first local data, remote API integration, secure networking, dynamic theming, DI, and analytics.
 
-> **Scope note:** This is the **visual / UI layer only**. It is intentionally
-> built without the backend stack (no Hive, Retrofit, Firebase, `envied`,
-> `flutter_secure_storage`, or `get_it`/`injectable`). State is in-memory and
-> events use placeholder images. The "Production path" section below maps each
-> demo piece to the real implementation the full assessment asks for.
+---
 
-## Run
+## Architecture overview
 
-```bash
-flutter pub get
-flutter run
-```
-
-Requires Flutter 3.27+ (uses `Color.withValues`). Tested target: Flutter 3.44+.
-
-```bash
-flutter test    # runs the controller unit tests
-```
-
-## What you can do in the demo
-
-- Tap the avatar (top-right) to switch between Personal, Work, Corporate, and
-  Creative profiles. The entire theme re-renders instantly and a snackbar shows
-  the simulated `profile_swapped` analytics event.
-- Each profile has its own isolated todo list — add, complete, and delete.
-- Browse the Global Events feed (images via `cached_network_image`) and open an
-  event details screen.
-- Open the Calendar tab and switch profiles to watch cells and markers re-style:
-  Corporate is sharp/monochrome, Creative is rounded/vibrant.
-
-## Project structure
+The project follows **Clean Architecture** with a **feature-based folder structure**:
 
 ```
 lib/
-  main.dart                     entry point, provides WorkspaceController
-  app/app.dart                  MaterialApp; rebuilds theme on profile change
-  core/theme/
-    profile_theme.dart          ThemeExtension carrying branding tokens
-    app_theme.dart              builds ThemeData per profile
-  models/                       immutable domain models
-    workspace_profile.dart
-    todo.dart
-    global_event.dart
-  state/workspace_controller.dart   ChangeNotifier (profiles, todos, analytics log)
-  data/sample_data.dart         seed profiles, todos, events
+  core/
+    analytics/        AnalyticsService (abstract) + NoOpAnalyticsService stub
+    config/           env.dart — @Envied typed env vars (codegen)
+    di/               injection.dart + injection.config.dart (codegen)
+    network/          DioClient (NetworkModule), AuthInterceptor
+    router/           app_router.dart — go_router config
+    storage/          SecureTokenStore — flutter_secure_storage wrapper
+    theme/            AppTheme, ProfileTheme (ThemeExtension)
+  data/               SampleData — seed content for first-launch Hive boxes
   features/
-    shell/home_shell.dart       bottom-nav scaffold
-    dashboard/                  Workspace Dashboard
-    todos/                      Todo Manager
-    events/                     Events feed + Event Details
-    calendar/                   Themed table_calendar
-    profile/                    Profile switcher bottom sheet
-  widgets/profile_avatar.dart
+    <feature>/
+      domain/         Abstract repository interfaces, domain entities
+      data/           DTOs (@HiveType / @JsonSerializable), repo impls, data sources
+      presentation/   Screens
+  models/             Immutable domain models (Todo, GlobalEvent, WorkspaceProfile)
+  state/              WorkspaceController (ChangeNotifier) — top-level state
 ```
+
+### Key patterns
+
+| Concern | Solution |
+|---|---|
+| Dependency Injection | `get_it` + `injectable` (`@LazySingleton`, `@module`) |
+| Local persistence | `hive` + `hive_flutter` — one typed box per profile |
+| Networking | `dio` + `flutter_secure_storage` auth interceptor |
+| API serialization | `json_annotation` + `json_serializable` (codegen) |
+| Routing | `go_router` with `StatefulShellRoute.indexedStack` |
+| Environment | `envied` — compile-time env vars from `.env` |
+| Analytics | `AnalyticsService` abstract interface; stub until Firebase wired |
+| State | `provider` `ChangeNotifierProvider` — `WorkspaceController` |
+
+---
 
 ## Data models
 
-- `WorkspaceProfile` — immutable; carries identity plus branding tokens (accent,
-  corner radius, brand style) that drive the dynamic theme.
-- `Todo` — immutable with `copyWith`.
-- `GlobalEvent` — `{ id, title, description, imageUrl, eventDate }`, matching the
-  assessment spec. Dates are generated programmatically relative to now.
+```dart
+// Immutable domain models — never annotated directly.
+class WorkspaceProfile { String id, name; Color accent; BrandStyle brandStyle; ... }
+class Todo             { String id, text; bool done; }
+class GlobalEvent      { int id; String title, description, imageUrl; DateTime eventDate; }
+```
 
-## Dynamic branding
+DTOs (`TodoDto` via `@HiveType`, `PhotoDto` via `@JsonSerializable`) live in each
+feature's `data/dto/` layer and map to/from domain models.
 
-`ProfileTheme` is a `ThemeExtension`. `AppTheme.forProfile()` produces a full
-`ThemeData` per profile, and `app.dart` watches the active profile so swapping it
-rebuilds `MaterialApp` with new accent colors, corner radii, and the extension.
-Screens read tokens via `Theme.of(context).extension<ProfileTheme>()` and the
-calendar rebuilds its `CalendarStyle` / marker shapes from those tokens at runtime.
+---
 
-## State management
+## Local storage strategy
 
-A single `WorkspaceController extends ChangeNotifier`, exposed with `provider`.
-It owns the active profile id, a per-profile todo map (the isolation boundary),
-the events list, and an `analyticsLog` that records `profile_swapped` on switch.
+- Hive is initialised in `main()` with `Hive.initFlutter()`.
+- `HiveTodoRepository` opens **one typed box per profile** (`todos_<profileId>`).
+- On first launch the boxes are empty; `init()` seeds them from `SampleData.seedTodos()`.
+- Subsequent launches skip seeding (`box.isNotEmpty` guard) — changes persist.
+- `WorkspaceController` delegates all todo reads/writes to the repository;
+  `getTodos(profileId)` is synchronous (Hive keeps everything in memory after open).
 
-## Production path (full assessment)
+---
 
-| Demo piece | Production implementation |
-|---|---|
-| In-memory todo map | Hive boxes per profile (`hive`, `hive_generator`) |
-| `SampleData.events()` | Retrofit service over Dio hitting a real endpoint |
-| `provider` + `ChangeNotifier` | `get_it` + `injectable` DI, repositories per feature |
-| `Navigator.push` + bottom nav | `go_router` / `auto_route` generated routes |
-| Snackbar analytics stub | `firebase_analytics` + `firebase_crashlytics` |
-| Hardcoded config | `envied` typed env vars; token via `flutter_secure_storage` + Dio interceptor |
+## Networking setup
 
-## Notes
+- `Dio` is registered via `NetworkModule` (`@module` injectable) with `Env.apiBaseUrl` as `baseUrl`.
+- `AuthInterceptor` (extends `Interceptor`) reads a bearer token from `SecureTokenStore`
+  (`flutter_secure_storage`) and sets `Authorization: Bearer <token>` on every outgoing request.
+- `SecureTokenStore` writes a demo token on first launch if none is stored.
+- `EventsApiService` calls `GET /photos` on JSONPlaceholder and deserialises via `PhotoDto.fromJson`.
 
-- Event images come from `picsum.photos` as stand-ins for an API photo endpoint.
-- No persistence: relaunching resets the demo to seed data.
+  > **Note:** `retrofit_generator 8.x` has a compile-time incompatibility with Dart 3.11+;
+  > the service is therefore a concrete Dio class rather than a generated `@RestApi` abstract
+  > class. It will be migrated once the generator is updated (pub.dev/packages/retrofit_generator).
+
+- `EventsRepositoryImpl` takes the first 6 photos and maps each to a `GlobalEvent` with an
+  `eventDate` of `(id % 30) + 1` days from today.
+
+---
+
+## Environment configuration
+
+Variables are managed with `envied` and read at **compile time** from a `.env` file.
+
+1. Copy `.env.example` to `.env` in the repo root:
+   ```
+   API_BASE_URL=https://jsonplaceholder.typicode.com
+   API_TOKEN=your-api-token-here
+   ```
+2. `.env` is git-ignored. `.env.example` is committed.
+3. After editing `.env`, re-run codegen so `env.g.dart` picks up the new values.
+
+---
+
+## Build instructions
+
+### Prerequisites
+
+- Flutter 3.27+ / Dart 3.6+
+- Android SDK or iOS simulator
+
+### Steps
+
+```bash
+# 1. Clone and enter the repo
+git clone <repo-url>
+cd workspace_engine
+
+# 2. Create your local env file
+cp .env.example .env          # edit API_TOKEN if needed
+
+# 3. Install dependencies
+flutter pub get
+
+# 4. Run code generation (injectable, envied, hive_generator, json_serializable)
+dart run build_runner build --delete-conflicting-outputs
+
+# 5. Run the app
+flutter run
+```
+
+### Running tests
+
+```bash
+flutter test
+```
+
+### Generated files committed?
+
+Yes — `*.g.dart` and `injection.config.dart` are committed so the project builds
+**without requiring a `build_runner` run** after a fresh clone. If you modify any
+annotated file, re-run `build_runner build` and commit the updated generated files.
+
+---
+
+## Firebase setup (analytics & crashlytics)
+
+Firebase is **stubbed** in this build. `NoOpAnalyticsService` is registered via DI
+and all calls are silent no-ops. To activate:
+
+1. Create a Firebase project at console.firebase.google.com.
+2. Add `firebase_core`, `firebase_analytics`, `firebase_crashlytics` to `pubspec.yaml`.
+3. Run `flutterfire configure` — generates `firebase_options.dart` (git-ignored).
+4. In `main()` call `await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`.
+5. Replace `NoOpAnalyticsService` with a `FirebaseAnalyticsService` impl and bind it in DI.
+6. Replace the `FlutterError.onError` stub in `main()` with:
+   ```dart
+   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+   ```
+
+The `profile_swapped` event is already wired in `WorkspaceController.switchProfile` —
+it will flow through to Firebase Analytics as soon as the real service is registered.
+
+---
+
+## Requirement coverage
+
+| # | Requirement | Status |
+|---|---|---|
+| 1 | Local profiles & todos — Hive, offline-first, per-profile isolation | Done |
+| 2 | Global events feed — Dio, json_serializable, cached_network_image | Done |
+| 3 | Navigation (go_router), security (interceptor + secure storage), env (envied) | Done |
+| 4 | Calendar & dynamic branding — table_calendar, ProfileTheme ThemeExtension | Done |
+| 5 | Analytics (profile_swapped) + Crashlytics hook | Done (Firebase stubbed — see above) |
