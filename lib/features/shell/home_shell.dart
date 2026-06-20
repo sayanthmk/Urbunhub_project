@@ -29,7 +29,7 @@ class _HomeShellState extends State<HomeShell> {
     final profile = controller.activeProfile;
 
     final screens = [
-      DashboardScreen(onGoTo: _goTo),
+      const DashboardScreen(),
       const TodosScreen(),
       const EventsScreen(),
       const CalendarScreen(),

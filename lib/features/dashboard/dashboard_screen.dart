@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/profile_theme.dart';
 import '../../state/workspace_controller.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key, required this.onGoTo});
-
-  /// Navigate to a bottom-nav tab index from quick actions.
-  final ValueChanged<int> onGoTo;
+  const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +90,7 @@ class DashboardScreen extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => onGoTo(1),
+                onPressed: () => context.go('/todos'),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Add todo'),
               ),
@@ -100,7 +98,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => onGoTo(2),
+                onPressed: () => context.go('/events'),
                 icon: const Icon(Icons.public, size: 18),
                 label: const Text('View events'),
               ),

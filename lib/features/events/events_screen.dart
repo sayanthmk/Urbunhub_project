@@ -1,12 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/profile_theme.dart';
 import '../../models/global_event.dart';
 import '../../state/workspace_controller.dart';
-import 'event_details_screen.dart';
 
 class EventsScreen extends StatelessWidget {
   const EventsScreen({super.key});
@@ -39,9 +39,7 @@ class _EventCard extends StatelessWidget {
       borderRadius: br,
       child: InkWell(
         borderRadius: br,
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => EventDetailsScreen(eventId: event.id)),
-        ),
+        onTap: () => context.push('/events/${event.id}'),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: br,
