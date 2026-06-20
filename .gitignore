@@ -7,3 +7,5 @@ pubspec.lock
 .idea/
 *.iml
 .DS_Store
+.env
+firebase_options.dart
