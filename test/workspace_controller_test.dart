@@ -101,5 +101,19 @@ void main() {
       final c = _makeController();
       expect(c.progressPercent, inInclusiveRange(0, 100));
     });
+
+    test('switchProfile calls AnalyticsService.logProfileSwapped', () {
+      final analytics = FakeAnalyticsService();
+      final c = _makeController(analytics: analytics);
+      c.switchProfile('creative');
+      expect(analytics.swappedProfiles, contains('creative'));
+    });
+
+    test('switchProfile to same id does not fire analytics', () {
+      final analytics = FakeAnalyticsService();
+      final c = _makeController(analytics: analytics);
+      c.switchProfile(c.activeProfile.id); // same — no-op
+      expect(analytics.swappedProfiles, isEmpty);
+    });
   });
 }
