@@ -4,8 +4,6 @@ import '../models/global_event.dart';
 import '../models/todo.dart';
 import '../models/workspace_profile.dart';
 
-/// Static seed data. In the production app this would come from Hive (profiles,
-/// todos) and a Retrofit service (events). Here it stands in for the demo.
 class SampleData {
   const SampleData._();
 
@@ -59,7 +57,6 @@ class SampleData {
         'creative': const [],
       };
 
-  /// Events with programmatically generated dates, relative to "now".
   static List<GlobalEvent> events() {
     final now = DateTime.now();
     final raw = [
@@ -108,7 +105,8 @@ class SampleData {
             title: e.$2,
             description: e.$3,
             imageUrl: 'https://picsum.photos/seed/event${e.$1}/600/360',
-            eventDate: DateTime(now.year, now.month, now.day).add(Duration(days: e.$4)),
+            eventDate: DateTime(now.year, now.month, now.day)
+                .add(Duration(days: e.$4)),
           ),
         )
         .toList();

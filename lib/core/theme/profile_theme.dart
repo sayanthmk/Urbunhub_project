@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../models/workspace_profile.dart';
 
-/// Branding tokens exposed through the theme so any widget can adapt at runtime
-/// via Theme.of(context).extension<ProfileTheme>().
 @immutable
 class ProfileTheme extends ThemeExtension<ProfileTheme> {
   const ProfileTheme({
@@ -35,7 +33,8 @@ class ProfileTheme extends ThemeExtension<ProfileTheme> {
   double get pillRadius => isMonochrome ? 2 : cornerRadius + 8;
 
   /// Marker shape used on calendar cells and list dots.
-  BoxShape get markerShape => isMonochrome ? BoxShape.rectangle : BoxShape.circle;
+  BoxShape get markerShape =>
+      isMonochrome ? BoxShape.rectangle : BoxShape.circle;
 
   BorderRadius get cardRadius => BorderRadius.circular(cornerRadius);
 

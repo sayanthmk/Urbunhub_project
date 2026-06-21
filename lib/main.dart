@@ -25,22 +25,17 @@ void main() async {
   await configureDependencies();
   await getIt<TodoRepository>().init(SampleData.seedTodos());
 
-  // Attempt Firebase init. Succeeds when google-services.json /
-  // GoogleService-Info.plist are present (run `flutterfire configure`).
-  // Falls back to no-op analytics when not configured.
   try {
     await Firebase.initializeApp();
     getIt.registerLazySingleton<AnalyticsService>(
       () => FirebaseAnalyticsService(),
     );
-    FlutterError.onError =
-        FirebaseCrashlytics.instance.recordFlutterFatalError;
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
     PlatformDispatcher.instance.onError = (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       return true;
     };
   } catch (_) {
-    // Firebase not configured — analytics and crash reporting are silent no-ops.
     getIt.registerLazySingleton<AnalyticsService>(
       () => NoOpAnalyticsService(),
     );

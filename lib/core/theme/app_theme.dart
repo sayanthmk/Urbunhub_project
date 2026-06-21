@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import '../../models/workspace_profile.dart';
 import 'profile_theme.dart';
 
-/// Produces a full ThemeData for a given profile. Swapping the active profile
-/// rebuilds MaterialApp with a new theme — accent colors, corner radii, and the
-/// ProfileTheme extension all change together at runtime.
 class AppTheme {
   const AppTheme._();
 
@@ -63,7 +60,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: radius,
           borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.12)),
@@ -85,12 +83,16 @@ class AppTheme {
           (states) => TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w500,
-            color: states.contains(WidgetState.selected) ? p.accentDark : Colors.black54,
+            color: states.contains(WidgetState.selected)
+                ? p.accentDark
+                : Colors.black54,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? p.accent : Colors.black54,
+            color: states.contains(WidgetState.selected)
+                ? p.accent
+                : Colors.black54,
           ),
         ),
       ),

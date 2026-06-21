@@ -21,10 +21,8 @@ class PhotoDto {
   final int width;
   final int height;
 
-  /// Unsplash source URL — not used as imageUrl directly.
   final String url;
 
-  /// Direct image URL: https://picsum.photos/id/<id>/<width>/<height>
   @JsonKey(name: 'download_url')
   final String downloadUrl;
 

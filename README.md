@@ -30,16 +30,16 @@ lib/
 
 ### Key patterns
 
-| Concern              | Solution                                                         |
-| -------------------- | ---------------------------------------------------------------- |
-| Dependency Injection | `get_it` + `injectable` (`@LazySingleton`, `@module`)            |
-| Local persistence    | `hive` + `hive_flutter` — one typed box per profile              |
-| Networking           | `dio` + `flutter_secure_storage` auth interceptor                |
-| API serialization    | `json_annotation` + `json_serializable` (codegen)                |
-| Routing              | `go_router` with `StatefulShellRoute.indexedStack`               |
-| Environment          | `envied` — compile-time env vars from `.env`                     |
+| Concern              | Solution                                                                        |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Dependency Injection | `get_it` + `injectable` (`@LazySingleton`, `@module`)                           |
+| Local persistence    | `hive` + `hive_flutter` — one typed box per profile                             |
+| Networking           | `dio` + `flutter_secure_storage` auth interceptor                               |
+| API serialization    | `json_annotation` + `json_serializable` (codegen)                               |
+| Routing              | `go_router` with `StatefulShellRoute.indexedStack`                              |
+| Environment          | `envied` — compile-time env vars from `.env`                                    |
 | Analytics            | `firebase_analytics` + `firebase_crashlytics`; no-op fallback when unconfigured |
-| State                | `provider` `ChangeNotifierProvider` — `WorkspaceController`      |
+| State                | `provider` `ChangeNotifierProvider` — `WorkspaceController`                     |
 
 ---
 
@@ -90,17 +90,17 @@ feature's `data/dto/` layer and map to/from domain models.
 
 `AnalyticsService` is an abstract interface with two implementations:
 
-| Class | When used |
-| --- | --- |
+| Class                      | When used                                                   |
+| -------------------------- | ----------------------------------------------------------- |
 | `FirebaseAnalyticsService` | Firebase initialises successfully (platform config present) |
-| `NoOpAnalyticsService` | Fallback when Firebase is not configured |
+| `NoOpAnalyticsService`     | Fallback when Firebase is not configured                    |
 
 `main()` calls `Firebase.initializeApp()` inside a try/catch. If it succeeds, `FirebaseAnalyticsService` is registered in the DI container and `FirebaseCrashlytics.instance.recordFlutterFatalError` is wired to `FlutterError.onError`. If it throws (no native config files), `NoOpAnalyticsService` is registered instead and the app continues silently.
 
 **Events logged:**
 
-| Event name | Trigger |
-| --- | --- |
+| Event name        | Trigger                                                                  |
+| ----------------- | ------------------------------------------------------------------------ |
 | `profile_swapped` | `WorkspaceController.switchProfile()` — parameter `profile: <profileId>` |
 
 **To activate Firebase:**
@@ -120,7 +120,6 @@ Variables are managed with `envied` and read at **compile time** from a `.env` f
 1. Copy `.env.example` to `.env` in the repo root:
    ```
    API_BASE_URL=https://picsum.photos
-   API_TOKEN=your-api-token-here
    ```
 2. `.env` is git-ignored. `.env.example` is committed.
 3. After editing `.env`, re-run codegen so `env.g.dart` picks up the new values.

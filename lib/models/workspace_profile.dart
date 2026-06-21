@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Visual identity for a profile. Drives the dynamic Corporate/Creative branding.
 enum BrandStyle { neutral, structured, vibrant }
 
-/// Immutable domain model representing a local workspace profile.
 @immutable
 class WorkspaceProfile {
   const WorkspaceProfile({
