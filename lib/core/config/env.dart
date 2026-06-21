@@ -6,7 +6,7 @@ part 'env.g.dart';
 abstract class Env {
   @EnviedField(
     varName: 'API_BASE_URL',
-    defaultValue: 'https://jsonplaceholder.typicode.com',
+    defaultValue: 'https://picsum.photos',
   )
   static const String apiBaseUrl = _Env.apiBaseUrl;
 

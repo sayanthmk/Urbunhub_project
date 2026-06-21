@@ -11,10 +11,6 @@
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:workspace_engine/core/analytics/analytics_service.dart'
-    as _i260;
-import 'package:workspace_engine/core/analytics/no_op_analytics_service.dart'
-    as _i1068;
 import 'package:workspace_engine/core/network/auth_interceptor.dart' as _i533;
 import 'package:workspace_engine/core/network/dio_client.dart' as _i9;
 import 'package:workspace_engine/core/storage/secure_token_store.dart' as _i530;
@@ -43,8 +39,6 @@ extension GetItInjectableX on _i174.GetIt {
     final networkModule = _$NetworkModule();
     gh.lazySingleton<_i530.SecureTokenStore>(() => _i530.SecureTokenStore());
     gh.lazySingleton<_i341.TodoRepository>(() => _i645.HiveTodoRepository());
-    gh.lazySingleton<_i260.AnalyticsService>(
-        () => _i1068.NoOpAnalyticsService());
     gh.lazySingleton<_i533.AuthInterceptor>(
         () => _i533.AuthInterceptor(gh<_i530.SecureTokenStore>()));
     gh.lazySingleton<_i361.Dio>(

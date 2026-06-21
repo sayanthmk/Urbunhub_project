@@ -12,8 +12,12 @@ class EventsApiService {
 
   final Dio _dio;
 
+  // GET https://picsum.photos/v2/list?limit=6&page=1
   Future<List<PhotoDto>> getPhotos() async {
-    final response = await _dio.get<List<dynamic>>('/photos');
+    final response = await _dio.get<List<dynamic>>(
+      '/v2/list',
+      queryParameters: {'limit': 6, 'page': 1},
+    );
     return (response.data as List<dynamic>)
         .map((e) => PhotoDto.fromJson(e as Map<String, dynamic>))
         .toList();

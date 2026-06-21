@@ -53,27 +53,10 @@ class SampleData {
   ];
 
   static Map<String, List<Todo>> seedTodos() => {
-        'personal': const [
-          Todo(id: 'p1', text: 'Book dentist appointment'),
-          Todo(id: 'p2', text: 'Pay electricity bill', done: true),
-          Todo(id: 'p3', text: 'Call mom this weekend'),
-        ],
-        'work': const [
-          Todo(id: 'w1', text: 'Review PR #482 - auth bug fix'),
-          Todo(id: 'w2', text: 'Sprint planning notes', done: true),
-          Todo(id: 'w3', text: 'Update migration doc'),
-          Todo(id: 'w4', text: 'Reply to recruiter email'),
-        ],
-        'corporate': const [
-          Todo(id: 'c1', text: 'Q3 board deck - final review'),
-          Todo(id: 'c2', text: 'Sign vendor compliance form'),
-          Todo(id: 'c3', text: 'Schedule stakeholder sync', done: true),
-        ],
-        'creative': const [
-          Todo(id: 'cr1', text: 'Sketch new app icon concepts'),
-          Todo(id: 'cr2', text: 'Color palette exploration', done: true),
-          Todo(id: 'cr3', text: 'Record demo reel voiceover'),
-        ],
+        'personal': const [],
+        'work': const [],
+        'corporate': const [],
+        'creative': const [],
       };
 
   /// Events with programmatically generated dates, relative to "now".

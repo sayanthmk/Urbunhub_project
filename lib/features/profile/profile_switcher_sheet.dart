@@ -57,7 +57,8 @@ class _ProfileSwitcherSheet extends StatelessWidget {
                           SnackBar(
                             behavior: SnackBarBehavior.floating,
                             duration: const Duration(milliseconds: 1500),
-                            content: Text('profile_swapped → ${p.id} (analytics logged)'),
+                            // content: Text('profile_swapped → ${p.id} (analytics logged)'),
+                            content: Text('profile_swapped → ${p.id} '),
                           ),
                         );
                     },
@@ -105,10 +106,12 @@ class _ProfileCard extends StatelessWidget {
             Expanded(
               child: Text(
                 profile.name,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
             ),
-            if (selected) Icon(Icons.check, size: 16, color: profile.accentDark),
+            if (selected)
+              Icon(Icons.check, size: 16, color: profile.accentDark),
           ],
         ),
       ),

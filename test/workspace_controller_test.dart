@@ -88,6 +88,7 @@ void main() {
 
     test('toggle and delete affect only active profile', () {
       final c = _makeController();
+      c.addTodo('Test task');
       final first = c.todos.first;
       c.toggleTodo(first.id);
       expect(c.todos.firstWhere((t) => t.id == first.id).done, isTrue);

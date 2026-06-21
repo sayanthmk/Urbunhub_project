@@ -7,15 +7,19 @@ part of 'photo_dto.dart';
 // **************************************************************************
 
 PhotoDto _$PhotoDtoFromJson(Map<String, dynamic> json) => PhotoDto(
-      id: (json['id'] as num).toInt(),
-      title: json['title'] as String,
+      id: json['id'] as String,
+      author: json['author'] as String,
+      width: (json['width'] as num).toInt(),
+      height: (json['height'] as num).toInt(),
       url: json['url'] as String,
-      thumbnailUrl: json['thumbnailUrl'] as String,
+      downloadUrl: json['download_url'] as String,
     );
 
 Map<String, dynamic> _$PhotoDtoToJson(PhotoDto instance) => <String, dynamic>{
       'id': instance.id,
-      'title': instance.title,
+      'author': instance.author,
+      'width': instance.width,
+      'height': instance.height,
       'url': instance.url,
-      'thumbnailUrl': instance.thumbnailUrl,
+      'download_url': instance.downloadUrl,
     };

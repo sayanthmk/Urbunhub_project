@@ -12,7 +12,7 @@ class WorkspaceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<WorkspaceController>();
     return MaterialApp.router(
-      title: 'Workspace Engine',
+      title: 'UrbunHub',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.forProfile(controller.activeProfile),
       routerConfig: appRouter,

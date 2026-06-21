@@ -1,4 +1,4 @@
-# Workspace Engine
+# UrbunHub
 
 A production-grade Flutter application implementing a **Multi-Profile Workspace Engine** with offline-first local data, remote API integration, secure networking, dynamic theming, DI, and analytics.
 
@@ -30,16 +30,16 @@ lib/
 
 ### Key patterns
 
-| Concern | Solution |
-|---|---|
-| Dependency Injection | `get_it` + `injectable` (`@LazySingleton`, `@module`) |
-| Local persistence | `hive` + `hive_flutter` — one typed box per profile |
-| Networking | `dio` + `flutter_secure_storage` auth interceptor |
-| API serialization | `json_annotation` + `json_serializable` (codegen) |
-| Routing | `go_router` with `StatefulShellRoute.indexedStack` |
-| Environment | `envied` — compile-time env vars from `.env` |
-| Analytics | `AnalyticsService` abstract interface; stub until Firebase wired |
-| State | `provider` `ChangeNotifierProvider` — `WorkspaceController` |
+| Concern              | Solution                                                         |
+| -------------------- | ---------------------------------------------------------------- |
+| Dependency Injection | `get_it` + `injectable` (`@LazySingleton`, `@module`)            |
+| Local persistence    | `hive` + `hive_flutter` — one typed box per profile              |
+| Networking           | `dio` + `flutter_secure_storage` auth interceptor                |
+| API serialization    | `json_annotation` + `json_serializable` (codegen)                |
+| Routing              | `go_router` with `StatefulShellRoute.indexedStack`               |
+| Environment          | `envied` — compile-time env vars from `.env`                     |
+| Analytics            | `firebase_analytics` + `firebase_crashlytics`; no-op fallback when unconfigured |
+| State                | `provider` `ChangeNotifierProvider` — `WorkspaceController`      |
 
 ---
 
@@ -74,7 +74,8 @@ feature's `data/dto/` layer and map to/from domain models.
 - `AuthInterceptor` (extends `Interceptor`) reads a bearer token from `SecureTokenStore`
   (`flutter_secure_storage`) and sets `Authorization: Bearer <token>` on every outgoing request.
 - `SecureTokenStore` writes a demo token on first launch if none is stored.
-- `EventsApiService` calls `GET /photos` on JSONPlaceholder and deserialises via `PhotoDto.fromJson`.
+- `EventsApiService` calls `GET /v2/list?limit=6&page=1` on the Picsum Photos API and
+  deserialises via `PhotoDto.fromJson`.
 
   > **Note:** `retrofit_generator 8.x` has a compile-time incompatibility with Dart 3.11+;
   > the service is therefore a concrete Dio class rather than a generated `@RestApi` abstract
@@ -85,87 +86,43 @@ feature's `data/dto/` layer and map to/from domain models.
 
 ---
 
+## Analytics & crash reporting
+
+`AnalyticsService` is an abstract interface with two implementations:
+
+| Class | When used |
+| --- | --- |
+| `FirebaseAnalyticsService` | Firebase initialises successfully (platform config present) |
+| `NoOpAnalyticsService` | Fallback when Firebase is not configured |
+
+`main()` calls `Firebase.initializeApp()` inside a try/catch. If it succeeds, `FirebaseAnalyticsService` is registered in the DI container and `FirebaseCrashlytics.instance.recordFlutterFatalError` is wired to `FlutterError.onError`. If it throws (no native config files), `NoOpAnalyticsService` is registered instead and the app continues silently.
+
+**Events logged:**
+
+| Event name | Trigger |
+| --- | --- |
+| `profile_swapped` | `WorkspaceController.switchProfile()` — parameter `profile: <profileId>` |
+
+**To activate Firebase:**
+
+1. Create a Firebase project at console.firebase.google.com.
+2. Install the FlutterFire CLI: `dart pub global activate flutterfire_cli`
+3. Run `flutterfire configure` — this generates `lib/firebase_options.dart` and places `google-services.json` / `GoogleService-Info.plist` in the native dirs.
+4. Update `main()` to pass `options: DefaultFirebaseOptions.currentPlatform` to `Firebase.initializeApp()`.
+5. `firebase_options.dart` is git-ignored; commit the native config files instead.
+
+---
+
 ## Environment configuration
 
 Variables are managed with `envied` and read at **compile time** from a `.env` file.
 
 1. Copy `.env.example` to `.env` in the repo root:
    ```
-   API_BASE_URL=https://jsonplaceholder.typicode.com
+   API_BASE_URL=https://picsum.photos
    API_TOKEN=your-api-token-here
    ```
 2. `.env` is git-ignored. `.env.example` is committed.
 3. After editing `.env`, re-run codegen so `env.g.dart` picks up the new values.
 
 ---
-
-## Build instructions
-
-### Prerequisites
-
-- Flutter 3.27+ / Dart 3.6+
-- Android SDK or iOS simulator
-
-### Steps
-
-```bash
-# 1. Clone and enter the repo
-git clone <repo-url>
-cd workspace_engine
-
-# 2. Create your local env file
-cp .env.example .env          # edit API_TOKEN if needed
-
-# 3. Install dependencies
-flutter pub get
-
-# 4. Run code generation (injectable, envied, hive_generator, json_serializable)
-dart run build_runner build --delete-conflicting-outputs
-
-# 5. Run the app
-flutter run
-```
-
-### Running tests
-
-```bash
-flutter test
-```
-
-### Generated files committed?
-
-Yes — `*.g.dart` and `injection.config.dart` are committed so the project builds
-**without requiring a `build_runner` run** after a fresh clone. If you modify any
-annotated file, re-run `build_runner build` and commit the updated generated files.
-
----
-
-## Firebase setup (analytics & crashlytics)
-
-Firebase is **stubbed** in this build. `NoOpAnalyticsService` is registered via DI
-and all calls are silent no-ops. To activate:
-
-1. Create a Firebase project at console.firebase.google.com.
-2. Add `firebase_core`, `firebase_analytics`, `firebase_crashlytics` to `pubspec.yaml`.
-3. Run `flutterfire configure` — generates `firebase_options.dart` (git-ignored).
-4. In `main()` call `await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`.
-5. Replace `NoOpAnalyticsService` with a `FirebaseAnalyticsService` impl and bind it in DI.
-6. Replace the `FlutterError.onError` stub in `main()` with:
-   ```dart
-   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-   ```
-
-The `profile_swapped` event is already wired in `WorkspaceController.switchProfile` —
-it will flow through to Firebase Analytics as soon as the real service is registered.
-
----
-
-## Requirement coverage
-
-| # | Requirement | Status |
-|---|---|---|
-| 1 | Local profiles & todos — Hive, offline-first, per-profile isolation | Done |
-| 2 | Global events feed — Dio, json_serializable, cached_network_image | Done |
-| 3 | Navigation (go_router), security (interceptor + secure storage), env (envied) | Done |
-| 4 | Calendar & dynamic branding — table_calendar, ProfileTheme ThemeExtension | Done |
-| 5 | Analytics (profile_swapped) + Crashlytics hook | Done (Firebase stubbed — see above) |

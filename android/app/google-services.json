@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "286185820625",
+    "project_id": "urbunhub-19bb2",
+    "storage_bucket": "urbunhub-19bb2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286185820625:android:25508d2af926cb917b90f0",
+        "android_client_info": {
+          "package_name": "com.example.workspace_engine"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmTfwSr1LcfFC0_kr9Np0LVkmAVh7Ame0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -9,7 +9,7 @@ part of 'env.dart';
 // coverage:ignore-file
 // ignore_for_file: type=lint
 final class _Env {
-  static const String apiBaseUrl = 'https://jsonplaceholder.typicode.com';
+  static const String apiBaseUrl = 'https://picsum.photos';
 
   static const String apiToken = 'demo-token-placeholder';
 }
