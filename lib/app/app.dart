@@ -16,6 +16,12 @@ class WorkspaceApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.forProfile(controller.activeProfile),
       routerConfig: appRouter,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: const TextScaler.linear(.9),
+        ),
+        child: child!,
+      ),
     );
   }
 }

@@ -5,11 +5,16 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/events/event_details_screen.dart';
 import '../../features/events/events_screen.dart';
 import '../../features/shell/shell_scaffold.dart';
+import '../../features/splash/splash_screen.dart';
 import '../../features/todos/todos_screen.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/splash',
   routes: [
+    GoRoute(
+      path: '/splash',
+      builder: (context, state) => const SplashScreen(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => ShellScaffold(shell: shell),
       branches: [

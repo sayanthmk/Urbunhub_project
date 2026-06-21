@@ -15,7 +15,6 @@ import 'data/sample_data.dart';
 import 'features/events/domain/events_repository.dart';
 import 'features/todos/data/dto/todo_dto.dart';
 import 'features/todos/domain/todo_repository.dart';
-import 'firebase_options.dart';
 import 'state/workspace_controller.dart';
 
 void main() async {

@@ -15,63 +15,197 @@ class EventDetailsScreen extends StatelessWidget {
     final controller = context.watch<WorkspaceController>();
     final t = Theme.of(context).extension<ProfileTheme>()!;
     final event = controller.eventById(eventId);
-    final br = BorderRadius.circular(t.cornerRadius);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Event details')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
+          child: _CircleButton(
+            icon: Icons.arrow_back,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: EdgeInsets.zero,
         children: [
-          ClipRRect(
-            borderRadius: br,
-            child: CachedNetworkImage(
-              imageUrl: event.imageUrl,
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              placeholder: (_, __) => Container(height: 180, color: const Color(0xFFEDEDEA)),
-              errorWidget: (_, __, ___) => Container(
-                height: 180,
-                color: const Color(0xFFEDEDEA),
-                child: const Icon(Icons.broken_image_outlined, color: Colors.black26),
-              ),
+          // Hero image with gradient overlay
+          SizedBox(
+            height: 280,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CachedNetworkImage(
+                  imageUrl: event.imageUrl,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) =>
+                      const ColoredBox(color: Color(0xFFEDEDEA)),
+                  errorWidget: (_, __, ___) => const ColoredBox(
+                    color: Color(0xFFEDEDEA),
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.black26,
+                      size: 40,
+                    ),
+                  ),
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x33000000), Color(0xCC000000)],
+                      stops: [0.0, 1.0],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 20,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.accent.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'Global Event',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        event.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 12,
+                            color: Colors.white70,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            DateFormat('EEEE, MMM d yyyy').format(event.eventDate),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 14),
-          Text(event.title,
-              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              const Icon(Icons.calendar_today_outlined, size: 13, color: Colors.black45),
-              const SizedBox(width: 5),
-              Text(
-                '${DateFormat('MMM d, yyyy').format(event.eventDate)}  ·  Global event',
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(event.description,
-              style: const TextStyle(fontSize: 13, height: 1.6, color: Colors.black54)),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: t.accentSoft, borderRadius: br),
-            child: Row(
+
+          // Body content
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, size: 16, color: t.accentDark),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Read-only feed · synced from the global events service',
-                    style: TextStyle(fontSize: 12, color: t.accentDark),
+                const Text(
+                  'About this event',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black45,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  event.description,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.65,
+                    color: Color(0xFF2E2E2C),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: t.accentSoft,
+                    borderRadius: BorderRadius.circular(t.cornerRadius),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: t.accent.withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.public_outlined,
+                          size: 16,
+                          color: t.accentDark,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Read-only feed · synced from the global events service',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: t.accentDark,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CircleButton extends StatelessWidget {
+  const _CircleButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.40),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: Colors.white, size: 20),
       ),
     );
   }
