@@ -77,10 +77,6 @@ feature's `data/dto/` layer and map to/from domain models.
 - `EventsApiService` calls `GET /v2/list?limit=6&page=1` on the Picsum Photos API and
   deserialises via `PhotoDto.fromJson`.
 
-  > **Note:** `retrofit_generator 8.x` has a compile-time incompatibility with Dart 3.11+;
-  > the service is therefore a concrete Dio class rather than a generated `@RestApi` abstract
-  > class. It will be migrated once the generator is updated (pub.dev/packages/retrofit_generator).
-
 - `EventsRepositoryImpl` takes the first 6 photos and maps each to a `GlobalEvent` with an
   `eventDate` of `(id % 30) + 1` days from today.
 
